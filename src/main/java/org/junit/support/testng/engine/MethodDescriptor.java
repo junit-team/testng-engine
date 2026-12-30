@@ -48,7 +48,8 @@ class MethodDescriptor extends AbstractTestDescriptor {
 			nullSafeToString(methodSignature.parameterTypes));
 	}
 
-	@SuppressWarnings({ "deprecation", "RedundantSuppression" }) // deprecated since 7.10.1
+	// deprecated since 7.10.1, for removal since 8.0
+	@SuppressWarnings({ "deprecation", "removal", "RedundantSuppression" })
 	static String toMethodId(ITestResult result, MethodSignature methodSignature) {
 		String id = methodSignature.stringRepresentation;
 		Object[] instances = result.getTestClass().getInstances(true);

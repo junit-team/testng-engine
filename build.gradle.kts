@@ -107,6 +107,7 @@ dependencies {
                 strictly(libs.versions.snapshotTestNG.get())
             }
         }
+        snapshotCompileClasspath(libs.testng.asserts)
     }
     (testNGTestConfigurationsByVersion.asSequence() + testNGTestFixturesConfigurationsByVersion.asSequence()).forEach { (version, configuration) ->
         constraints {

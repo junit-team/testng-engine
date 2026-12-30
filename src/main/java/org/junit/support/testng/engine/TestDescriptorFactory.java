@@ -46,6 +46,16 @@ class TestDescriptorFactory {
 			.flatMap(type -> ReflectionSupport.findMethod(type, "getIndex")) //
 			.orElse(null);
 
+	// ITestNGMethod.getFactoryMethodParamsInfo() was added in 7.0 and IParameterInfo.getIndex() in 7.5.
+	// Both were removed in TestNG 8 so they are accessed reflectively.
+	private static final Method GET_FACTORY_METHOD_PARAMS_INFO = ReflectionSupport //
+			.findMethod(ITestNGMethod.class, "getFactoryMethodParamsInfo").orElse(null);
+	private static final Method GET_PARAMETER_INFO_INDEX = ReflectionSupport //
+			.tryToLoadClass("org.testng.internal.IParameterInfo") //
+			.toOptional() //
+			.flatMap(type -> ReflectionSupport.findMethod(type, "getIndex")) //
+			.orElse(null);
+
 	private final Map<String, TestTag> testTags = new ConcurrentHashMap<>();
 
 	ClassDescriptor createClassDescriptor(TestDescriptor parent, Class<?> testClass) {
@@ -97,36 +107,24 @@ class TestDescriptorFactory {
 	}
 
 	private static Integer getFactoryMethodInvocationIndexFromParamsInfo(ITestResult result) {
-		try {
-			IParameterInfo parameterInfo = getFactoryMethodParamsInfo(result);
-			if (parameterInfo == null) {
-				return null;
-			}
-			// getIndex() reports the data provider row index; for a plain factory (without parameters) it always
-			// returns 0, so the index is instead derived from the instance hash codes.
-			return parameterInfo.getParameters().length == 0 //
-					? getFactoryMethodInvocationIndex_6_14(result) //
-					: Integer.valueOf(getIndex(parameterInfo));
-		}
-		catch (NoSuchMethodError ignore) {
-			// getIndex() was introduced in 7.5
+		if (GET_FACTORY_METHOD_PARAMS_INFO == null) {
 			return getFactoryMethodInvocationIndex_6_14(result);
 		}
+		IParameterInfo parameterInfo = (IParameterInfo) ReflectionSupport.invokeMethod(GET_FACTORY_METHOD_PARAMS_INFO,
+			result.getMethod());
+		if (parameterInfo == null) {
+			return null;
+		}
+		// getIndex() reports the data provider row index; for a plain factory (without parameters) it always
+		// returns 0, so the index is instead derived from the instance hash codes.
+		return GET_PARAMETER_INFO_INDEX == null || parameterInfo.getParameters().length == 0 //
+				? getFactoryMethodInvocationIndex_6_14(result) //
+				: (Integer) ReflectionSupport.invokeMethod(GET_PARAMETER_INFO_INDEX, parameterInfo);
 	}
 
-	@SuppressWarnings({ "deprecation", "RedundantSuppression" }) // deprecated since 7.13
-	private static int getIndex(IParameterInfo parameterInfo) {
-		return parameterInfo.getIndex();
-	}
-
-	@SuppressWarnings({ "deprecation", "RedundantSuppression" }) // deprecated since 7.13
-	private static IParameterInfo getFactoryMethodParamsInfo(ITestResult result) {
-		return result.getMethod().getFactoryMethodParamsInfo();
-	}
-
-	@SuppressWarnings({ "deprecation", "RedundantSuppression" }) // deprecated since 7.10.1
+	// deprecated since 7.10.1, for removal since 8.0
+	@SuppressWarnings({ "deprecation", "removal", "RedundantSuppression" })
 	private static Integer getFactoryMethodInvocationIndex_6_14(ITestResult result) {
-		// ITestNGMethod.getFactoryMethodParamsInfo() was added in 7.0 and IParameterInfo.getIndex() in 7.5
 		long[] instanceHashCodes = result.getTestClass().getInstanceHashCodes();
 		if (instanceHashCodes.length > 1) {
 			long hashCode = result.getInstance().hashCode();

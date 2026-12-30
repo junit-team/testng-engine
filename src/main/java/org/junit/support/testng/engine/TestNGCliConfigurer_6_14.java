@@ -13,7 +13,8 @@ package org.junit.support.testng.engine;
 import org.testng.CommandLineArgs;
 import org.testng.TestNG;
 
-@SuppressWarnings({ "deprecation", "RedundantSuppression" }) // deprecated since 7.13
+// deprecated since 7.13, for removal since 8.0
+@SuppressWarnings({ "deprecation", "removal", "RedundantSuppression" })
 class TestNGCliConfigurer_6_14 {
 
 	static TestNG configure(TestNGCliConfig config) {
