@@ -4,6 +4,24 @@
     'github>junit-team/renovate-config',
   ],
   platformAutomerge: true,
+  customManagers: [
+    {
+      customType: 'regex',
+      description: [
+        'Keep latest TestNG version outside of the version catalog up to date',
+      ],
+      managerFilePatterns: [
+        'README.adoc',
+        '**/TestContext.java',
+      ],
+      matchStrings: [
+        ':testng-max-version: (?<currentValue>\\S+)',
+        '"testng\\.version", "(?<currentValue>[^"]+)"',
+      ],
+      depNameTemplate: 'org.testng:testng',
+      datasourceTemplate: 'maven',
+    },
+  ],
   packageRules: [
     {
       allowedVersions: '(,5.8)',

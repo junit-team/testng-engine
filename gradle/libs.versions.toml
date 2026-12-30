@@ -1,5 +1,5 @@
 [versions]
-latestTestNG = "7.13.0" # Keep in sync with TestContext.java and README.adoc
+latestTestNG = "7.13.0"
 snapshotTestNG = "8.0.0-SNAPSHOT"
 latestJUnit = "6.0.1"
 

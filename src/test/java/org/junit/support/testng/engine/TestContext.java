@@ -16,6 +16,6 @@ import org.apache.maven.artifact.versioning.ComparableVersion;
 class TestContext {
 
 	static ComparableVersion testNGVersion() {
-		return new ComparableVersion(Strings.CS.removeEnd(System.getProperty("testng.version", "7.10.2"), "-SNAPSHOT"));
+		return new ComparableVersion(Strings.CS.removeEnd(System.getProperty("testng.version", "7.13.0"), "-SNAPSHOT"));
 	}
 }
