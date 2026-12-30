@@ -16,7 +16,7 @@ plugins {
 
 val javaToolchainVersion = providers.gradleProperty("javaToolchainVersion")
     .map { JavaLanguageVersion.of(it) }
-    .orElse(JavaLanguageVersion.of(17))
+    .orElse(JavaLanguageVersion.of(21))
     .get()
 
 java {
@@ -60,6 +60,7 @@ val supportedTestNGVersions = listOf(
     "7.10.2" to 11,
     "7.11.0" to 11,
     "7.12.0" to 11,
+    "8.0.0-beta2" to 21,
     libs.versions.latestTestNG.get() to 11,
 ).associateBy({ Version(it.first) }, { JavaLanguageVersion.of(it.second) })
 
@@ -101,17 +102,22 @@ dependencies {
     testFixturesCompileOnly("org.testng:testng:${lastJdk8CompatibleRelease}")
 
     constraints {
-        (testNGTestConfigurationsByVersion.asSequence() + testNGTestFixturesConfigurationsByVersion.asSequence()).forEach { (version, configuration) ->
+        snapshotCompileClasspath("org.testng:testng") {
+            version {
+                strictly(libs.versions.snapshotTestNG.get())
+            }
+        }
+    }
+    (testNGTestConfigurationsByVersion.asSequence() + testNGTestFixturesConfigurationsByVersion.asSequence()).forEach { (version, configuration) ->
+        constraints {
             configuration("org.testng:testng") {
                 version {
                     strictly(version.value)
                 }
             }
         }
-        snapshotCompileClasspath("org.testng:testng") {
-            version {
-                strictly(libs.versions.snapshotTestNG.get())
-            }
+        if (version.major >= 8) {
+            configuration(libs.testng.asserts)
         }
     }
 
@@ -342,6 +348,9 @@ data class Version(val value: String) {
     companion object {
         private val pattern = "[^\\w]".toRegex()
     }
+
+    val major: Int
+        get() = value.substringBefore('.').toInt()
 
     val suffix: String by lazy {
         value.replace(pattern, "_")
