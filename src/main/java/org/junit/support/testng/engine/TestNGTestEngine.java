@@ -201,10 +201,20 @@ public class TestNGTestEngine implements TestEngine {
 	}
 
 	private static TestNG configureTestNgViaCliOptions(TestNGCliConfig cliConfig) {
+		TestNG testNG = createTestNgViaCliOptions(cliConfig);
+		// TestNG 7.13 reports a throwing data provider as skipped by default; keep the 7.6+ behavior
+		// See https://github.com/testng-team/testng/pull/3588
+		ReflectionSupport.findMethod(TestNG.class, "propagateDataProviderFailureAsTestFailure") //
+				.ifPresent(method -> ReflectionSupport.invokeMethod(method, testNG));
+		return testNG;
+	}
+
+	private static TestNG createTestNgViaCliOptions(TestNGCliConfig cliConfig) {
 		try {
 			return TestNGCliConfigurer_7_13.configure(cliConfig);
 		}
 		catch (Exception e) {
+			// org.testng.cli is absent before TestNG 7.13 and, without testng-cli, in TestNG 8
 			return TestNGCliConfigurer_6_14.configure(cliConfig);
 		}
 	}
