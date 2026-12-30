@@ -13,7 +13,7 @@ package org.junit.support.testng.engine;
 import java.util.ArrayList;
 import java.util.List;
 
-public class TestNGCliConfig {
+class TestNGCliConfig {
 	String listener;
 	List<String> commandLineMethods = new ArrayList<>();
 	String groups;
