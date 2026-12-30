@@ -1,9 +1,16 @@
 = TestNG Engine for the JUnit Platform
-:jcommander-version: 1.72
-:jquery-version: 3.5.1
+// renovate: depName=org.assertj:assertj-core
+:assertj-version: 3.27.7
+// renovate: depName=org.jcommander:jcommander
+:jcommander-version: 3.0
+// renovate: depName=org.slf4j:slf4j-api
+:slf4j-version: 2.0.20
+// renovate: depName=org.junit.platform:junit-platform-console-standalone
 :junit-platform-version: 1.12.1
+// renovate: depName=org.apache.maven.plugins:maven-surefire-plugin
 :surefire-version: 3.5.2
 :testng-min-version: 6.14.3
+// renovate: depName=org.testng:testng
 :testng-max-version: 7.13.0
 :testng-engine-version: 1.1.0
 
@@ -19,8 +26,9 @@ When running without a build tool, you need to download the following jars from 
 * https://search.maven.org/remotecontent?filepath=org/junit/platform/junit-platform-console-standalone/{junit-platform-version}/junit-platform-console-standalone-{junit-platform-version}.jar[junit-platform-console-standalone-{junit-platform-version}.jar]
 * https://search.maven.org/remotecontent?filepath=org/junit/support/testng-engine/{testng-engine-version}/testng-engine-{testng-engine-version}.jar[testng-engine-{testng-engine-version}.jar]
 * https://search.maven.org/remotecontent?filepath=org/testng/testng/{testng-max-version}/testng-{testng-max-version}.jar[testng-{testng-max-version}.jar]
-* https://search.maven.org/remotecontent?filepath=com/beust/jcommander/{jcommander-version}/jcommander-{jcommander-version}.jar[jcommander-{jcommander-version}.jar]
-* https://search.maven.org/remotecontent?filepath=org/webjars/jquery/{jquery-version}/jquery-{jquery-version}.jar[jquery-{jquery-version}.jar]
+* https://search.maven.org/remotecontent?filepath=org/jcommander/jcommander/{jcommander-version}/jcommander-{jcommander-version}.jar[jcommander-{jcommander-version}.jar]
+* https://search.maven.org/remotecontent?filepath=org/slf4j/slf4j-api/{slf4j-version}/slf4j-api-{slf4j-version}.jar[slf4j-api-{slf4j-version}.jar]
+* https://search.maven.org/remotecontent?filepath=org/assertj/assertj-core/{assertj-version}/assertj-core-{assertj-version}.jar[assertj-core-{assertj-version}.jar]
 
 The following samples assume the above jars have been downloaded to the local `lib` folder and production and test classes to `bin/main` and `bin/test`, respectively.
 

@@ -8,14 +8,25 @@
     {
       customType: 'regex',
       description: [
-        'Keep latest TestNG version outside of the version catalog up to date',
+        'Update versions in README that are annotated with a renovate comment',
       ],
       managerFilePatterns: [
         'README.adoc',
+      ],
+      matchStrings: [
+        '// renovate: depName=(?<depName>\\S+)\\n:\\S+: (?<currentValue>\\S+)',
+      ],
+      datasourceTemplate: 'maven',
+    },
+    {
+      customType: 'regex',
+      description: [
+        'Keep default TestNG version for tests in sync with the version catalog',
+      ],
+      managerFilePatterns: [
         '**/TestContext.java',
       ],
       matchStrings: [
-        ':testng-max-version: (?<currentValue>\\S+)',
         '"testng\\.version", "(?<currentValue>[^"]+)"',
       ],
       depNameTemplate: 'org.testng:testng',
