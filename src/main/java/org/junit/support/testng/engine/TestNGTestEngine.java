@@ -146,8 +146,7 @@ public class TestNGTestEngine implements TestEngine {
 	 *     <dd>TestNG's level of verbosity (default: {@code 0})</dd>
 	 * </dl>
 	 * <p>
-	 * The implementation configures TestNG as if the discovered methods were specified on the
-	 * command line.
+	 * The engine passes the qualified names of the discovered methods to TestNG.
 	 * <p>
 	 * Data providers test methods are reported as a nested structure, i.e. individual invocations
 	 * are reported underneath the test methods along with their parameters:
@@ -184,13 +183,13 @@ public class TestNGTestEngine implements TestEngine {
 
 	private static void configureAndRun(ConfigurationParameters configurationParameters, ITestNGListener listener,
 			Configurer... configurers) {
-		TestNGCliConfig cliConfig = new TestNGCliConfig();
+		TestNGConfig config = new TestNGConfig();
 		for (Configurer configurer : configurers) {
-			configurer.configure(cliConfig, configurationParameters);
+			configurer.configure(config, configurationParameters);
 		}
-		configurationParameters.get("testng.groups").ifPresent(it -> cliConfig.groups = it);
-		configurationParameters.get("testng.excludedGroups").ifPresent(it -> cliConfig.excludedGroups = it);
-		TestNG testNG = configureTestNgViaCliOptions(cliConfig);
+		configurationParameters.get("testng.groups").ifPresent(it -> config.groups = it);
+		configurationParameters.get("testng.excludedGroups").ifPresent(it -> config.excludedGroups = it);
+		TestNG testNG = config.createTestNG();
 		for (Configurer configurer : configurers) {
 			configurer.configure(testNG, configurationParameters);
 		}
@@ -198,25 +197,6 @@ public class TestNGTestEngine implements TestEngine {
 		testNG.addListener(new ConfiguringListener(configurationParameters));
 		testNG.addListener(listener);
 		testNG.run();
-	}
-
-	private static TestNG configureTestNgViaCliOptions(TestNGCliConfig cliConfig) {
-		TestNG testNG = createTestNgViaCliOptions(cliConfig);
-		// TestNG 7.13 reports a throwing data provider as skipped by default; keep the 7.6+ behavior
-		// See https://github.com/testng-team/testng/pull/3588
-		ReflectionSupport.findMethod(TestNG.class, "propagateDataProviderFailureAsTestFailure") //
-				.ifPresent(method -> ReflectionSupport.invokeMethod(method, testNG));
-		return testNG;
-	}
-
-	private static TestNG createTestNgViaCliOptions(TestNGCliConfig cliConfig) {
-		try {
-			return TestNGCliConfigurer_7_13.configure(cliConfig);
-		}
-		catch (Exception e) {
-			// org.testng.cli is absent before TestNG 7.13 and, without testng-cli, in TestNG 8
-			return TestNGCliConfigurer_6_14.configure(cliConfig);
-		}
 	}
 
 	@SuppressWarnings("SameParameterValue")
@@ -253,7 +233,7 @@ public class TestNGTestEngine implements TestEngine {
 		static Configurer testClasses(Class<?>[] testClasses) {
 			return new Configurer() {
 				@Override
-				public void configure(TestNG testNG, ConfigurationParameters config) {
+				public void configure(TestNG testNG, ConfigurationParameters parameters) {
 					testNG.setTestClasses(testClasses);
 				}
 			};
@@ -262,16 +242,16 @@ public class TestNGTestEngine implements TestEngine {
 		static Configurer testMethods(List<String> methodNames) {
 			return new Configurer() {
 				@Override
-				public void configure(TestNGCliConfig cliConfig, ConfigurationParameters config) {
-					cliConfig.commandLineMethods = methodNames;
+				public void configure(TestNGConfig config, ConfigurationParameters parameters) {
+					config.commandLineMethods = methodNames;
 				}
 			};
 		}
 
-		default void configure(TestNG testNG, ConfigurationParameters config) {
+		default void configure(TestNG testNG, ConfigurationParameters parameters) {
 		}
 
-		default void configure(TestNGCliConfig cliConfig, ConfigurationParameters config) {
+		default void configure(TestNGConfig config, ConfigurationParameters parameters) {
 		}
 
 	}
@@ -280,7 +260,7 @@ public class TestNGTestEngine implements TestEngine {
 
 		DISCOVERY {
 			@Override
-			public void configure(TestNG testNG, ConfigurationParameters config) {
+			public void configure(TestNG testNG, ConfigurationParameters parameters) {
 				testNG.setVerbose(0);
 				testNG.setUseDefaultListeners(false);
 			}
@@ -288,25 +268,25 @@ public class TestNGTestEngine implements TestEngine {
 
 		EXECUTION {
 			@Override
-			public void configure(TestNG testNG, ConfigurationParameters config) {
-				testNG.setVerbose(config.get("testng.verbose", Integer::valueOf).orElse(0));
-				testNG.setUseDefaultListeners(config.getBoolean("testng.useDefaultListeners").orElse(false));
-				config.get("testng.outputDirectory") //
+			public void configure(TestNG testNG, ConfigurationParameters parameters) {
+				testNG.setVerbose(parameters.get("testng.verbose", Integer::valueOf).orElse(0));
+				testNG.setUseDefaultListeners(parameters.getBoolean("testng.useDefaultListeners").orElse(false));
+				parameters.get("testng.outputDirectory") //
 						.ifPresent(testNG::setOutputDirectory);
-				config.getBoolean("testng.preserveOrder") //
+				parameters.getBoolean("testng.preserveOrder") //
 						.ifPresent(testNG::setPreserveOrder);
-				config.get("testng.parallel", ParallelMode::getValidParallel) //
+				parameters.get("testng.parallel", ParallelMode::getValidParallel) //
 						.ifPresent(testNG::setParallel);
-				config.get("testng.threadCount", Integer::parseInt) //
+				parameters.get("testng.threadCount", Integer::parseInt) //
 						.ifPresent(testNG::setThreadCount);
-				config.get("testng.dataProviderThreadCount", Integer::parseInt) //
+				parameters.get("testng.dataProviderThreadCount", Integer::parseInt) //
 						.ifPresent(testNG::setDataProviderThreadCount);
 			}
 
 			@Override
-			public void configure(TestNGCliConfig cliConfig, ConfigurationParameters config) {
-				config.get("testng.listeners") //
-						.ifPresent(listeners -> cliConfig.listener = listeners);
+			public void configure(TestNGConfig config, ConfigurationParameters parameters) {
+				parameters.get("testng.listeners") //
+						.ifPresent(listeners -> config.listener = listeners);
 			}
 		}
 	}

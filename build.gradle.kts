@@ -86,6 +86,20 @@ val snapshotCompileClasspath = configurations.create("snapshotCompileClasspath")
     extendsFrom(configurations.compileClasspath.get())
 }
 
+fun Configuration.rejectTestNGCliDependencies() {
+    resolutionStrategy.eachDependency {
+        val isTestNGCli = target.group == "org.testng" && target.name.startsWith("testng-cli")
+        val isJCommander = target.name == "jcommander" && target.group in setOf("com.beust", "org.jcommander")
+        if (isTestNGCli || isJCommander) {
+            throw GradleException("Unexpected dependency $target. TestNG 8+ must run without the TestNG CLI or JCommander.")
+        }
+    }
+}
+
+if (snapshotTestNGVersion.major >= 8) {
+    snapshotCompileClasspath.rejectTestNGCliDependencies()
+}
+
 dependencies {
     api(platform(libs.junit.bom))
     api("org.junit.platform:junit-platform-engine")
@@ -118,6 +132,7 @@ dependencies {
             }
         }
         if (version.major >= 8) {
+            configuration.rejectTestNGCliDependencies()
             configuration(libs.testng.asserts)
         }
     }

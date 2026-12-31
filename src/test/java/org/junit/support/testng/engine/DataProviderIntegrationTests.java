@@ -17,6 +17,7 @@ import static org.junit.platform.commons.util.CollectionUtils.getOnlyElement;
 import static org.junit.platform.engine.TestDescriptor.Type.CONTAINER;
 import static org.junit.platform.engine.TestDescriptor.Type.TEST;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
+import static org.junit.platform.engine.discovery.DiscoverySelectors.selectMethod;
 import static org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder.request;
 import static org.junit.platform.testkit.engine.EventConditions.abortedWithReason;
 import static org.junit.platform.testkit.engine.EventConditions.container;
@@ -38,6 +39,7 @@ import example.dataproviders.*;
 
 import org.apache.maven.artifact.versioning.ComparableVersion;
 import org.junit.jupiter.api.Test;
+import org.junit.platform.engine.DiscoverySelector;
 import org.junit.platform.engine.TestDescriptor;
 import org.junit.platform.engine.UniqueId;
 import org.junit.platform.engine.support.descriptor.MethodSource;
@@ -212,15 +214,27 @@ class DataProviderIntegrationTests extends AbstractIntegrationTests {
 	@Test
 	@RequiresTestNGVersion(min = "7.6")
 	void reportsExceptionInDataProviderMethodAsFailed() {
+		assertDataProviderFailure(selectClass(DataProviderMethodErrorHandlingTestCase.class));
+	}
+
+	@Test
+	@RequiresTestNGVersion(min = "7.13")
+	void reportsExceptionInDataProviderAsFailedForMethodSelector() {
+		assertDataProviderFailure(selectMethod(DataProviderMethodErrorHandlingTestCase.class, "test", "int"));
+	}
+
+	private void assertDataProviderFailure(DiscoverySelector selector) {
 		var testClass = DataProviderMethodErrorHandlingTestCase.class;
 
-		var results = testNGEngine().selectors(selectClass(testClass)).execute();
+		var results = testNGEngine().selectors(selector).execute();
 
-		results.allEvents().debug().assertEventsMatchLooselyInOrder( //
+		results.allEvents().assertEventsMatchExactly( //
+			event(engine(), started()), //
 			event(testClass(testClass), started()), //
 			event(container("method:test(int)"), started()), //
 			event(container("method:test(int)"), finishedWithFailure(cause(message("exception in data provider")))), //
-			event(testClass(testClass), finishedSuccessfully()));
+			event(testClass(testClass), finishedSuccessfully()), //
+			event(engine(), finishedSuccessfully()));
 	}
 
 	@Test

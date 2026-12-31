@@ -11,6 +11,7 @@
 package org.junit.support.testng.engine;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.platform.engine.discovery.DiscoverySelectors.selectClass;
 import static org.junit.platform.testkit.engine.EventConditions.event;
 import static org.junit.platform.testkit.engine.EventConditions.finishedSuccessfully;
@@ -29,17 +30,19 @@ import example.configuration.parameters.SystemPropertyReadingTestCase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.testng.TestNGException;
 
 class ConfigurationParametersIntegrationTests extends AbstractIntegrationTests {
 
-	@Test
-	void registersCustomListeners() {
+	@ParameterizedTest
+	@ValueSource(strings = { " , ", " ; " })
+	void registersCustomListeners(String separator) {
 		var testClass = SystemPropertyReadingTestCase.class;
 		InvocationTrackingListener.invoked = false;
 
 		var results = testNGEngine() //
 				.selectors(selectClass(testClass)) //
-				.configurationParameter("testng.listeners", SystemPropertyProvidingListener.class.getName() + " , "
+				.configurationParameter("testng.listeners", SystemPropertyProvidingListener.class.getName() + separator
 						+ InvocationTrackingListener.class.getName()) //
 				.execute();
 
@@ -49,6 +52,18 @@ class ConfigurationParametersIntegrationTests extends AbstractIntegrationTests {
 			event(test("method:test()"), started()), //
 			event(test("method:test()"), finishedSuccessfully()), //
 			event(testClass(testClass), finishedSuccessfully()));
+	}
+
+	@Test
+	@RequiresTestNGVersion(min = "7.13")
+	void reportsMissingListenerWithoutRetryingLegacyConfiguration() {
+		var config = new TestNGConfig();
+		config.listener = "example.MissingListener";
+
+		assertThatThrownBy(config::createTestNG) //
+				.isInstanceOf(TestNGException.class) //
+				.hasMessageContaining(config.listener) //
+				.hasCauseInstanceOf(ClassNotFoundException.class);
 	}
 
 	@Test
