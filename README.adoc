@@ -8,7 +8,7 @@
 // renovate: depName=org.junit.platform:junit-platform-console-standalone
 :junit-platform-version: 1.12.1
 // renovate: depName=org.apache.maven.plugins:maven-surefire-plugin
-:surefire-version: 3.5.2
+:surefire-version: 3.7.0
 :testng-min-version: 6.14.3
 // renovate: depName=org.testng:testng
 :testng-max-version: 7.13.0
