@@ -17,7 +17,7 @@ import org.testng.TestNG;
 @SuppressWarnings({ "deprecation", "removal", "RedundantSuppression" })
 class TestNGCliConfigurer_6_14 {
 
-	static TestNG configure(TestNGCliConfig config) {
+	static TestNG configure(TestNGConfig config) {
 		CommandLineArgs commandLineArgs = new CommandLineArgs();
 		commandLineArgs.listener = config.listener;
 		commandLineArgs.commandLineMethods = config.commandLineMethods;
